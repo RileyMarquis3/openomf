@@ -1,0 +1,27 @@
+name: Sync Upstream Tags
+
+on:
+  schedule:
+    # Runs every day at 00:00 UTC
+    - cron: '0 0 * * *'
+  workflow_dispatch: # Allows manual triggering from the Actions tab
+
+permissions:
+  contents: write # Required to push tags back to your fork
+
+jobs:
+  sync-tags:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # Fetches full history and existing tags
+
+      - name: Fetch and push upstream tags
+        env:
+          UPSTREAM_URL: https://github.com/omf2097/openomf
+        run: |
+          git remote add upstream "$UPSTREAM_URL"
+          git fetch upstream --tags
+          git push origin --tags
